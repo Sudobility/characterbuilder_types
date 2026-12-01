@@ -16,5 +16,6 @@ export * from './visual-styles/index.js';
 export * from './sheets/index.js';
 export * from './prompt/index.js';
 export * from './casting/index.js';
+export * from './animal/index.js';
 export * from './credits/index.js';
 export * from './me/index.js';

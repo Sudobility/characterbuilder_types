@@ -1,7 +1,22 @@
 import { z } from 'zod';
-import { faceSpecSchema, type FaceSpec } from '../face/index.js';
 import { demographicsSchema } from '../demographics/index.js';
 import { visualStyleIdSchema } from '../visual-styles/index.js';
+import {
+  animalDemographicsSchema,
+  characterKindSchema,
+  characterSpecSchema,
+  type CharacterSpec,
+} from '../animal/index.js';
+
+/**
+ * Demographics that steer casting: human {@link Demographics} OR animal
+ * {@link AnimalDemographics}. The request's `kind` says which to read.
+ */
+export const characterDemographicsSchema = z.union([
+  demographicsSchema,
+  animalDemographicsSchema,
+]);
+export type CharacterDemographics = z.infer<typeof characterDemographicsSchema>;
 
 /**
  * Generation: compose a prompt from a FaceSpec and render N images through
@@ -71,10 +86,12 @@ export const generateRequestSchema = z.object({
    * character's gallery and link back to it.
    */
   characterId: z.string().optional(),
-  /** Partial FaceSpec: any trait left unset is CAST by the API before render. */
-  spec: faceSpecSchema.optional(),
-  /** Demographics that steer the casting of unset traits (race/age/health…). */
-  demographics: demographicsSchema.optional(),
+  /** What kind of character to generate (`human` by default, or a species). */
+  kind: characterKindSchema.default('human'),
+  /** Partial spec (human or animal): any trait left unset is CAST before render. */
+  spec: characterSpecSchema.optional(),
+  /** Demographics that steer the casting of unset traits (human or animal). */
+  demographics: characterDemographicsSchema.optional(),
   /**
    * The user's free-text prompt (the simplified /new flow). Appended verbatim to
    * the composed image prompt so the image model has the user's own wording to
@@ -109,7 +126,8 @@ export type GenerateRequestInput = z.input<typeof generateRequestSchema>;
 export const composeRequestSchema = z
   .object({
     characterId: z.string().optional(),
-    spec: faceSpecSchema.optional(),
+    kind: characterKindSchema.default('human'),
+    spec: characterSpecSchema.optional(),
     params: generationParamsSchema.partial().optional(),
   })
   .refine((v) => Boolean(v.characterId) !== Boolean(v.spec), {
@@ -133,14 +151,16 @@ export interface ComposeResponse {
 export const describeRequestSchema = z.object({
   /** Free-text description of the character's appearance. */
   description: z.string().trim().min(1).max(4000),
+  /** What kind of character the description is of (`human` by default). */
+  kind: characterKindSchema.default('human'),
   /** Optional demographics to disambiguate traits the text leaves open. */
-  demographics: demographicsSchema.optional(),
+  demographics: characterDemographicsSchema.optional(),
 });
 export type DescribeRequest = z.infer<typeof describeRequestSchema>;
 
 export interface DescribeResponse {
-  /** The (partial) FaceSpec inferred from the description. */
-  spec: FaceSpec;
+  /** The (partial) spec (human or animal) inferred from the description. */
+  spec: CharacterSpec;
 }
 
 /**
@@ -151,8 +171,10 @@ export interface DescribeResponse {
 export const analyzeRequestSchema = z.object({
   /** The headshot to analyze, as a `data:image/...;base64,...` URL. */
   image: referenceImageSchema,
+  /** What kind of character the photo is of (`human` by default). */
+  kind: characterKindSchema.default('human'),
   /** Optional demographics to disambiguate traits the photo leaves ambiguous. */
-  demographics: demographicsSchema.optional(),
+  demographics: characterDemographicsSchema.optional(),
 });
 export type AnalyzeRequest = z.infer<typeof analyzeRequestSchema>;
 
@@ -172,14 +194,17 @@ export interface GeneratedImage {
   mimeType: string;
   /** Resolvable URL for the stored image bytes. */
   url: string;
+  /** The character kind this image depicts ('human' | species); 'human' if absent. */
+  kind?: z.infer<typeof characterKindSchema>;
   width: number | null;
   height: number | null;
   /**
-   * The fully-cast FaceSpec that produced THIS image. Generation is ephemeral,
-   * so this is how a caller can inspect — or save as a character — a face they
-   * liked. Absent on older rows generated before per-image specs were recorded.
+   * The fully-cast spec (human or animal) that produced THIS image. Generation
+   * is ephemeral, so this is how a caller can inspect — or save as a character —
+   * a result they liked. Absent on older rows generated before per-image specs
+   * were recorded.
    */
-  spec?: FaceSpec;
+  spec?: CharacterSpec;
   /** The prose prompt this specific image was rendered from. */
   prompt?: string;
   /**
@@ -207,6 +232,8 @@ export interface GeneratedImage {
 export interface Generation {
   id: string;
   characterId: string | null;
+  /** The character kind this generation produces ('human' | species). */
+  characterKind?: z.infer<typeof characterKindSchema>;
   prompt: string;
   params: GenerationParams;
   status: GenerationStatus;

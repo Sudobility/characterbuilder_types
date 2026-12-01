@@ -45,6 +45,7 @@ export function sampleCharacter(overrides: Partial<Character> = {}): Character {
   return {
     id: 'chr_sample0001',
     name: 'Jane Doe',
+    kind: 'human',
     role: 'lead',
     notes: null,
     spec: sampleFaceSpec(),

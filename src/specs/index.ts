@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { faceSpecSchema } from '../face/index.js';
+import {
+  characterKindSchema,
+  characterSpecSchema,
+  type CharacterSpec,
+} from '../animal/index.js';
 
 /**
  * A saved Character: a named FaceSpec the user keeps and iterates on. This is the
@@ -16,9 +20,15 @@ export interface Character {
    * Characters list while keeping the row (and its image) intact.
    */
   name: string | null;
+  /**
+   * What kind of character this is: `human` (the classic {@link FaceSpec}) or an
+   * animal species (`dog`, `cat`, …). Defaults to `human` for rows created before
+   * animals existed, so the embedded `spec` is read as a FaceSpec unless stated.
+   */
+  kind: z.infer<typeof characterKindSchema>;
   role: string | null;
   notes: string | null;
-  spec: z.infer<typeof faceSpecSchema>;
+  spec: CharacterSpec;
   previewImageId: string | null;
   createdAt: string;
   updatedAt: string;
@@ -26,9 +36,11 @@ export interface Character {
 
 export const createCharacterRequestSchema = z.object({
   name: z.string().trim().min(1).max(120),
+  /** Defaults to `human`; set to a species for an animal character. */
+  kind: characterKindSchema.default('human'),
   role: z.string().trim().max(200).optional(),
   notes: z.string().trim().max(4000).optional(),
-  spec: faceSpecSchema.default({}),
+  spec: characterSpecSchema.default({}),
   // The generated image this character is made from (its hero/preview image).
   previewImageId: z.string().optional(),
 });
@@ -41,9 +53,10 @@ export const updateCharacterRequestSchema = z
   .object({
     // Nullable: passing `null` clears the name ("delete" = unname the character).
     name: z.string().trim().min(1).max(120).nullable().optional(),
+    kind: characterKindSchema.optional(),
     role: z.string().trim().max(200).nullable().optional(),
     notes: z.string().trim().max(4000).nullable().optional(),
-    spec: faceSpecSchema.optional(),
+    spec: characterSpecSchema.optional(),
     previewImageId: z.string().nullable().optional(),
   })
   .refine((v) => Object.keys(v).length > 0, {
