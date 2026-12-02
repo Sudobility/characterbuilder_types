@@ -475,3 +475,29 @@ export const visualStyleById = (id: string) =>
   visualStyleGroups
     .flatMap((group) => group.styles)
     .find((style) => style.id === id);
+
+/**
+ * Style groups that are captured (or emulate being captured) with a real camera
+ * on a real subject — as opposed to a painted / drawn / rendered medium. These
+ * are the looks for which we push hard on undetectable photorealism; the
+ * stylized groups (painting, illustration, animation) deliberately look unreal.
+ */
+export const PHOTOGRAPHIC_STYLE_GROUP_IDS: ReadonlySet<string> = new Set([
+  'photoreal-live-action-looks',
+  'film-stock-photographic-processes',
+  'color-grade-genre-palettes',
+]);
+
+/**
+ * Whether an art style is a photographic / live-action look (vs. a stylized
+ * medium). Used to decide whether to inject the realism directives into an
+ * image prompt. Unknown ids default to `true` — the system default
+ * (`naturalistic`) is photographic, so a stray id errs toward realism.
+ */
+export const isPhotographicStyle = (id: string | undefined): boolean => {
+  if (!id) return true;
+  const group = visualStyleGroups.find((g) =>
+    g.styles.some((style) => style.id === id)
+  );
+  return group ? PHOTOGRAPHIC_STYLE_GROUP_IDS.has(group.id) : true;
+};

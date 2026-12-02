@@ -207,6 +207,39 @@ export const ANIMAL_BASE_FEATURE_VALUES = {
 export const ANIMAL_STYLE_KEYS = ['pose', 'expression', 'accessory'] as const;
 
 /**
+ * Natural-language clauses for the shared base enums (size, build, eye color).
+ * Reused by species that don't override them — notably the open-ended `other`
+ * animal, whose prompt is built from the base vocabulary alone.
+ */
+export const ANIMAL_BASE_PHRASES: Record<string, Record<string, string>> = {
+  size: {
+    toy: 'a toy-sized frame',
+    small: 'a small frame',
+    medium: 'a medium frame',
+    large: 'a large frame',
+    giant: 'a giant frame',
+  },
+  build: {
+    slight: 'a slight build',
+    lean: 'a lean, athletic build',
+    average: 'an average build',
+    stocky: 'a stocky, compact build',
+    muscular: 'a muscular build',
+    heavy: 'a heavy, broad build',
+  },
+  eyeColor: {
+    brown: 'brown eyes',
+    amber: 'amber eyes',
+    hazel: 'hazel eyes',
+    green: 'green eyes',
+    blue: 'blue eyes',
+    copper: 'copper eyes',
+    yellow: 'yellow eyes',
+    'odd-eyes': 'odd-colored eyes (heterochromia)',
+  },
+};
+
+/**
  * Shared base priors for the identity traits that have a sensible "common" value
  * (so an unspecified animal doesn't draw an exotic pattern as often as a plain
  * one). Breed overlays multiply on top of these. Species merge this into their

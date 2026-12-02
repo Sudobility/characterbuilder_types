@@ -41,6 +41,8 @@ export interface SpeciesCatalog {
   /** The noun for this animal in prose ("dog"); babyNoun is used for `ageStage: baby`. */
   noun: string;
   babyNoun?: string;
+  /** What the body covering is called in prose — "coat" (default), "plumage", "scales". */
+  coveringNoun?: string;
   /** Enum feature key -> allowed values (includes the shared base keys). */
   featureValues: Record<string, readonly string[]>;
   /** Optional base weight map per feature (favored values); uniform if absent. */
@@ -56,6 +58,12 @@ export interface SpeciesCatalog {
    * expression, accessory). Defaults to {@link ANIMAL_STYLE_KEYS} when omitted.
    */
   styleKeys?: readonly string[];
+  /**
+   * Extra free-text keys (beyond the base breedNote/distinguishingMark/extraNotes)
+   * that {@link sanitizeAnimalSpecWith} should preserve for this species — e.g. the
+   * `other` catalog's `animalName` and `description`.
+   */
+  freeformKeys?: readonly string[];
   /** Species hard constraints applied after the independent draws (mutates spec). */
   constrain?: (spec: Record<string, unknown>, rng: Rng) => void;
 }
@@ -202,10 +210,11 @@ export function composeAnimalPromptWith(
     if (phrase) clauses.push(phrase);
   }
 
-  const parts: string[] = [`A portrait of a ${noun}.`];
+  const article = /^[aeiou]/i.test(noun) ? 'an' : 'a';
+  const parts: string[] = [`A portrait of ${article} ${noun}.`];
   if (clauses.length) parts.push(`It has ${clauses.join(', ')}.`);
 
-  const color = describeColor(spec);
+  const color = describeColor(spec, catalog.coveringNoun ?? 'coat');
   if (color) parts.push(color);
 
   const pose = (opts.pose ?? spec.pose) as string | undefined;
@@ -219,8 +228,24 @@ export function composeAnimalPromptWith(
   if (spec.distinguishingMark)
     parts.push(`Distinguishing feature: ${spec.distinguishingMark}.`);
   if (spec.extraNotes) parts.push(String(spec.extraNotes));
+  parts.push(ANIMAL_PHOTOREAL_DIRECTIVE);
   return parts.join(' ');
 }
+
+/**
+ * Realism directive appended to every animal image prompt so the result reads
+ * as an authentic wildlife / pet photograph rather than an AI render. Mirrors
+ * the human `PHOTOREAL_DIRECTIVE` but speaks to fur/feather/scale and animal
+ * anatomy instead of skin.
+ */
+export const ANIMAL_PHOTOREAL_DIRECTIVE =
+  'Render as an authentic, unretouched photograph of a real, living animal — a professional pet or wildlife portrait, or a cinematic film still, that is indistinguishable from a genuine photo. ' +
+  'Physically real lighting from a believable source, with natural shadow falloff and accurate color; no flat, even, all-over glow. ' +
+  'Real coat seen up close: individual hairs, fur, feathers or scales with natural direction, sheen and slight disarray; a moist nose with real specular highlights; detailed eyes with small catchlights from the light source and irises that do not glow. ' +
+  'Naturally asymmetric, imperfect features and a candid, unposed moment. ' +
+  'Captured on a real lens: focus on the eyes, shallow but natural depth of field, gentle (not exaggerated) background blur, and subtle film grain or sensor noise. ' +
+  'Correct, complete animal anatomy — the right number of legs, toes, ears and claws, nothing extra or malformed. ' +
+  'Avoid every hallmark of AI imagery: over-smooth or plastic fur, perfect symmetry, over-sharpening, waxy highlights, impossible lighting, and warped backgrounds. No viewer should be able to tell this image was AI-generated.';
 
 /** Free-text / numeric keys kept by {@link sanitizeAnimalSpecWith} (from the base shape). */
 const ANIMAL_FREEFORM_KEYS = [
@@ -246,7 +271,10 @@ export function sanitizeAnimalSpecWith(
     if (typeof v === 'string' && (values as readonly string[]).includes(v))
       out[key] = v;
   }
-  for (const key of ANIMAL_FREEFORM_KEYS) {
+  for (const key of [
+    ...ANIMAL_FREEFORM_KEYS,
+    ...(catalog.freeformKeys ?? []),
+  ]) {
     const v = input[key];
     if (typeof v === 'string' && v.trim()) out[key] = v.trim().slice(0, 2000);
   }
@@ -256,7 +284,10 @@ export function sanitizeAnimalSpecWith(
 }
 
 /** The shared color sentence (primary + secondary + pattern) for any species. */
-function describeColor(spec: Record<string, unknown>): string {
+function describeColor(
+  spec: Record<string, unknown>,
+  coveringNoun = 'coat'
+): string {
   const primary = spec.primaryColor as string | undefined;
   if (!primary) return '';
   const pattern = spec.pattern as string | undefined;
@@ -266,7 +297,9 @@ function describeColor(spec: Record<string, unknown>): string {
     s += ` with ${secondary.replace(/-/g, ' ')} markings`;
   if (pattern && pattern !== 'solid')
     s += `, in a ${pattern.replace(/-/g, ' ')} pattern`;
-  return `Its coat is ${s}.`;
+  // "scales are", but "coat/plumage/fur is" — crude plural check on the noun.
+  const verb = /s$/.test(coveringNoun) ? 'are' : 'is';
+  return `Its ${coveringNoun} ${verb} ${s}.`;
 }
 
 // Imported lazily to avoid a cycle; the demographics type only.

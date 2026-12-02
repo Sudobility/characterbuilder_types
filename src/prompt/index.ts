@@ -1,5 +1,24 @@
 import { type FaceSpec, HAIR_COLORS } from '../face/index.js';
-import { visualStyleById } from '../visual-styles/index.js';
+import {
+  visualStyleById,
+  isPhotographicStyle,
+} from '../visual-styles/index.js';
+
+/**
+ * Realism directive appended for any photographic / live-action look, so the
+ * image reads as an authentic film-camera photograph rather than an AI render.
+ * Pushes the generator toward real-world imperfection (pores, asymmetry, grain)
+ * and away from every known AI "tell" (waxy skin, perfect symmetry, plastic
+ * sheen, impossible lighting). Omitted for painted / drawn / animated media.
+ */
+export const PHOTOREAL_DIRECTIVE =
+  'Render as an authentic, unretouched photograph of a real, living person — a cinematic film still or professional portrait that is indistinguishable from a genuine photo. ' +
+  'Physically real lighting from a believable source, with natural shadow falloff and accurate white balance; no flat, even, all-over glow. ' +
+  'Real skin seen up close: visible pores, fine vellus hair, subtle texture, slight unevenness and redness, the occasional mole or blemish, and faint oil sheen only where skin is naturally oily — never airbrushed, waxy, plastic, or perfectly smooth. ' +
+  'Naturally asymmetric, imperfect features; small catchlights in the eyes from the real light source; detailed irises that do not glow; natural (not uniformly white) teeth; individual hair strands with a few flyaways. ' +
+  'Captured on a real lens: focus on the eyes, shallow but natural depth of field, gentle (not exaggerated) background blur, and subtle film grain or sensor noise; a trace of vignetting or chromatic aberration is fine. ' +
+  'Correct, complete anatomy — well-formed hands, ears and teeth, nothing extra or malformed. ' +
+  'Avoid every hallmark of AI imagery: over-smooth or waxy skin, perfect symmetry, over-sharpening, plastic highlights, impossible lighting, and warped backgrounds. No viewer should be able to tell this image was AI-generated.';
 import type {
   Expression,
   GenerationParams,
@@ -948,6 +967,7 @@ export function composePrompt(
   if (params?.styleNote) parts.push(params.styleNote);
 
   const style = visualStyleById(params?.artStyle ?? 'naturalistic')!;
+  if (isPhotographicStyle(style.id)) parts.push(PHOTOREAL_DIRECTIVE);
   parts.push(
     `Render in ${style.name} style: ${style.description}. Preserve this person's specific features. No text, labels, logos, or watermark.`
   );

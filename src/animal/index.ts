@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import { faceSpecSchema } from '../face/index.js';
 import { dogSpecSchema } from './dog.js';
+import { catSpecSchema } from './cat.js';
+import { mouseSpecSchema } from './mouse.js';
+import { ratSpecSchema } from './rat.js';
+import { birdSpecSchema } from './bird.js';
+import { snakeSpecSchema } from './snake.js';
+import { otherAnimalSpecSchema } from './other.js';
 import type { CharacterKind } from './kinds.js';
 
 /**
@@ -12,6 +18,13 @@ export * from './kinds.js';
 export * from './demographics.js';
 export * from './catalog.js';
 export * from './dog.js';
+export * from './cat.js';
+export * from './rodent.js';
+export * from './mouse.js';
+export * from './rat.js';
+export * from './bird.js';
+export * from './snake.js';
+export * from './other.js';
 export * from './registry.js';
 
 /**
@@ -21,14 +34,37 @@ export * from './registry.js';
  */
 export const ANIMAL_SPEC_SCHEMAS = {
   dog: dogSpecSchema,
+  cat: catSpecSchema,
+  mouse: mouseSpecSchema,
+  rat: ratSpecSchema,
+  bird: birdSpecSchema,
+  snake: snakeSpecSchema,
+  other: otherAnimalSpecSchema,
 } as const;
 
-/** Union of every animal species spec (grows as species are added). */
-export const animalSpecSchema = dogSpecSchema;
+/** Union of every animal spec (grows as species are added). */
+export const animalSpecSchema = z.union([
+  dogSpecSchema,
+  catSpecSchema,
+  mouseSpecSchema,
+  ratSpecSchema,
+  birdSpecSchema,
+  snakeSpecSchema,
+  otherAnimalSpecSchema,
+]);
 export type AnimalSpec = z.infer<typeof animalSpecSchema>;
 
-/** A Character's spec is a human FaceSpec OR one of the animal species specs. */
-export const characterSpecSchema = z.union([faceSpecSchema, dogSpecSchema]);
+/** A Character's spec is a human FaceSpec OR one of the animal specs. */
+export const characterSpecSchema = z.union([
+  faceSpecSchema,
+  dogSpecSchema,
+  catSpecSchema,
+  mouseSpecSchema,
+  ratSpecSchema,
+  birdSpecSchema,
+  snakeSpecSchema,
+  otherAnimalSpecSchema,
+]);
 export type CharacterSpec = z.infer<typeof characterSpecSchema>;
 
 /**

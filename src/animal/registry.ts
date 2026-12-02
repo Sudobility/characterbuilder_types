@@ -9,6 +9,12 @@ import {
 import type { AnimalDemographics } from './demographics.js';
 import type { AnimalSpecies } from './kinds.js';
 import { dogCatalog } from './dog.js';
+import { catCatalog } from './cat.js';
+import { mouseCatalog } from './mouse.js';
+import { ratCatalog } from './rat.js';
+import { birdCatalog } from './bird.js';
+import { snakeCatalog } from './snake.js';
+import { otherCatalog, composeOtherAnimalPrompt } from './other.js';
 
 /**
  * The species catalog registry: the single place that knows which species are
@@ -17,6 +23,12 @@ import { dogCatalog } from './dog.js';
  */
 export const ANIMAL_CATALOGS: Partial<Record<AnimalSpecies, SpeciesCatalog>> = {
   dog: dogCatalog,
+  cat: catCatalog,
+  mouse: mouseCatalog,
+  rat: ratCatalog,
+  bird: birdCatalog,
+  snake: snakeCatalog,
+  other: otherCatalog,
 };
 
 /** The species that currently have a full implementation. */
@@ -64,6 +76,9 @@ export function composeAnimalPrompt(
   spec: Record<string, unknown>,
   opts: { pose?: string; expression?: string } = {}
 ): string {
+  // `other` leads with the user's typed name + description, so it has its own
+  // composer; the rich species go through the generic catalog composer.
+  if (species === 'other') return composeOtherAnimalPrompt(spec, opts);
   return composeAnimalPromptWith(getAnimalCatalog(species), spec, opts);
 }
 
