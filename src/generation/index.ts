@@ -208,6 +208,14 @@ export interface GeneratedImage {
   /** The prose prompt this specific image was rendered from. */
   prompt?: string;
   /**
+   * The generation params (art style, size, shot, expression, Look level, style
+   * note, seed) that produced THIS image, so a caller can faithfully re-render
+   * it — e.g. a variation — with the SAME settings instead of resetting to
+   * defaults. Populated by the single-image meta endpoint; may be absent on
+   * list rows and on older generations.
+   */
+  params?: GenerationParams;
+  /**
    * For a sheet generation, this image's view/direction label (e.g. `front`,
    * `back-left`). Absent on single-image (`face`) generations.
    */
