@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { lookalikeLevelSchema } from './lookalike.js';
+export * from './lookalike.js';
 import { demographicsSchema } from '../demographics/index.js';
 import { visualStyleIdSchema } from '../visual-styles/index.js';
 import {
@@ -57,6 +59,8 @@ export const generationParamsSchema = z.object({
   shot: shotSchema.default('headshot'),
   expression: expressionSchema.default('neutral'),
   artStyle: visualStyleIdSchema.default('naturalistic'),
+  /** Resemblance strength when generating with a portrait reference. */
+  lookalikeLevel: lookalikeLevelSchema.optional(),
   /** Optional deterministic seed; omitted = random each time. */
   seed: z.number().int().min(0).optional(),
   /** Free-text styling appended to the composed prompt (e.g. lighting). */
@@ -78,46 +82,54 @@ export const referenceImageSchema = z
   .startsWith('data:image/')
   .max(15_000_000);
 
-export const generateRequestSchema = z.object({
-  /**
-   * The owning character. With no `spec`, its saved spec is rendered. WITH a
-   * `spec` (the editor's live draft), the draft is rendered but the generation
-   * is still ASSOCIATED with this character — so its images show up in the
-   * character's gallery and link back to it.
-   */
-  characterId: z.string().optional(),
-  /** What kind of character to generate (`human` by default, or a species). */
-  kind: characterKindSchema.default('human'),
-  /** Partial spec (human or animal): any trait left unset is CAST before render. */
-  spec: characterSpecSchema.optional(),
-  /** Demographics that steer the casting of unset traits (human or animal). */
-  demographics: characterDemographicsSchema.optional(),
-  /**
-   * The user's free-text prompt (the simplified /new flow). Appended verbatim to
-   * the composed image prompt so the image model has the user's own wording to
-   * work with, on top of the specified + cast traits.
-   */
-  description: z.string().trim().max(4000).optional(),
-  imageNote: z.string().trim().max(400).optional(),
-  params: generationParamsSchema.default({
-    count: 1,
-    size: 'portrait',
-    shot: 'headshot',
-    expression: 'neutral',
-    artStyle: 'naturalistic',
-    conformity: 0.7,
-  }),
-  referenceImage: referenceImageSchema.optional(),
-  /**
-   * Extra reference images (data URLs) beyond the primary `referenceImage` — e.g.
-   * clothing/outfit photos to dress a full-body character sheet. The provider
-   * receives them all as reference media (the ShapeShyft engine auto-detects
-   * data-URL fields, arrays included); the prompt says how to use them.
-   */
-  referenceImages: z.array(referenceImageSchema).max(6).optional(),
-  /** Client-supplied key so a retried request never double-charges. */
-  idempotencyKey: z.string().trim().min(8).max(200).optional(),
-});
+export const generateRequestSchema = z
+  .object({
+    /**
+     * The owning character. With no `spec`, its saved spec is rendered. WITH a
+     * `spec` (the editor's live draft), the draft is rendered but the generation
+     * is still ASSOCIATED with this character — so its images show up in the
+     * character's gallery and link back to it.
+     */
+    characterId: z.string().optional(),
+    /** What kind of character to generate (`human` by default, or a species). */
+    kind: characterKindSchema.default('human'),
+    /** Partial spec (human or animal): any trait left unset is CAST before render. */
+    spec: characterSpecSchema.optional(),
+    /** Demographics that steer the casting of unset traits (human or animal). */
+    demographics: characterDemographicsSchema.optional(),
+    /**
+     * The user's free-text prompt (the simplified /new flow). Appended verbatim to
+     * the composed image prompt so the image model has the user's own wording to
+     * work with, on top of the specified + cast traits.
+     */
+    description: z.string().trim().max(4000).optional(),
+    imageNote: z.string().trim().max(400).optional(),
+    params: generationParamsSchema.default({
+      count: 1,
+      size: 'portrait',
+      shot: 'headshot',
+      expression: 'neutral',
+      artStyle: 'naturalistic',
+      conformity: 0.7,
+    }),
+    referenceImage: referenceImageSchema.optional(),
+    /**
+     * Extra reference images (data URLs) beyond the primary `referenceImage` — e.g.
+     * clothing/outfit photos to dress a full-body character sheet. The provider
+     * receives them all as reference media (the ShapeShyft engine auto-detects
+     * data-URL fields, arrays included); the prompt says how to use them.
+     */
+    referenceImages: z.array(referenceImageSchema).max(6).optional(),
+    /** Client-supplied key so a retried request never double-charges. */
+    idempotencyKey: z.string().trim().min(8).max(200).optional(),
+  })
+  .refine(
+    (request) => !request.params.lookalikeLevel || !!request.referenceImage,
+    {
+      path: ['referenceImage'],
+      message: 'A reference photo is required for look-alike generation',
+    }
+  );
 export type GenerateRequest = z.infer<typeof generateRequestSchema>;
 /** The request shape a CLIENT sends (params optional; the server defaults them). */
 export type GenerateRequestInput = z.input<typeof generateRequestSchema>;

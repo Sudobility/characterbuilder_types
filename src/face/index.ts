@@ -879,6 +879,7 @@ export const faceSpecSchema = z
     hairDensity: hairDensitySchema.optional(),
     hairLength: hairLengthSchema.optional(),
     hairStyle: hairStyleSchema.optional(),
+    hairStyleDetails: z.string().trim().min(1).max(500).optional(),
     strandThickness: strandThicknessSchema.optional(),
     hairline: hairlineSchema.optional(),
     balding: baldingPatternSchema.optional(),
@@ -900,6 +901,11 @@ export const faceSpecSchema = z
     asymmetryFeature: asymmetryFeatureSchema.optional(),
     dimples: dimpleSchema.optional(),
     distinguishingMark: z.string().trim().max(300).optional(),
+    facialAccessories: z
+      .array(z.string().trim().min(1).max(200))
+      .min(1)
+      .max(12)
+      .optional(),
 
     // Anything the menus don't cover
     extraNotes: z.string().trim().max(2000).optional(),
@@ -1066,6 +1072,8 @@ const FACE_FREEFORM_KEYS = [
   'ageYears',
   'ancestryNote',
   'distinguishingMark',
+  'hairStyleDetails',
+  'facialAccessories',
   'extraNotes',
   'wrinkleAreas',
   'skinMarks',
