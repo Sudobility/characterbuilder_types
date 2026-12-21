@@ -20,6 +20,12 @@ import { z } from 'zod';
  * Keep the two in sync — the enum is always built from the array.
  */
 
+import { formaHeadSchema } from './forma.js';
+import { HAIRSTYLE_IDS } from './hairstyles.js';
+
+export * from './forma.js';
+export * from './hairstyles.js';
+
 const enumOf = <T extends readonly [string, ...string[]]>(values: T) =>
   z.enum(values);
 
@@ -603,20 +609,7 @@ export const HAIR_LENGTHS = [
 export const hairLengthSchema = enumOf(HAIR_LENGTHS);
 export type HairLength = z.infer<typeof hairLengthSchema>;
 
-export const HAIR_STYLES = [
-  'natural',
-  'side-part',
-  'center-part',
-  'slicked-back',
-  'tousled',
-  'layered',
-  'braids',
-  'locs',
-  'ponytail',
-  'bun',
-  'afro',
-  'undercut',
-] as const;
+export const HAIR_STYLES = HAIRSTYLE_IDS;
 export const hairStyleSchema = enumOf(HAIR_STYLES);
 export type HairStyle = z.infer<typeof hairStyleSchema>;
 
@@ -742,6 +735,9 @@ export type Dimple = z.infer<typeof dimpleSchema>;
  */
 export const faceSpecSchema = z
   .object({
+    // Versioned controls for an editable 3D head. Stored with the other traits.
+    head3d: formaHeadSchema.optional(),
+
     // Bone / cranial structure
     cranialShape: cranialShapeSchema.optional(),
     skullHeight: skullHeightSchema.optional(),

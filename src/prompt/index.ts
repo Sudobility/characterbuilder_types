@@ -1,4 +1,8 @@
-import { type FaceSpec, HAIR_COLORS } from '../face/index.js';
+import {
+  type FaceSpec,
+  HAIR_COLORS,
+  HAIRSTYLE_CATALOG,
+} from '../face/index.js';
 import {
   visualStyleById,
   isPhotographicStyle,
@@ -666,6 +670,13 @@ const FEATURE_PHRASES: {
     'very-long': 'very long hair',
   },
   hairStyle: {
+    ...Object.fromEntries(
+      HAIRSTYLE_CATALOG.map(({ id, label }) => [
+        id,
+        'hairstyle: ' + label.toLowerCase(),
+      ])
+    ),
+    bald: 'a completely shaved scalp',
     natural: 'naturally worn hair',
     'side-part': 'a side-parted hairstyle',
     'center-part': 'a center-parted hairstyle',
@@ -963,6 +974,8 @@ export function composePrompt(
   if (spec.ancestryNote) parts.push(spec.ancestryNote + '.');
   if (spec.distinguishingMark)
     parts.push(`Distinguishing feature: ${spec.distinguishingMark}.`);
+  if (spec.hairStyleDetails)
+    parts.push(`Hairstyle details: ${spec.hairStyleDetails}.`);
   if (spec.extraNotes) parts.push(spec.extraNotes);
   if (params?.styleNote) parts.push(params.styleNote);
 

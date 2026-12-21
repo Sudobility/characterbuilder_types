@@ -59,6 +59,8 @@ export const generationParamsSchema = z.object({
   shot: shotSchema.default('headshot'),
   expression: expressionSchema.default('neutral'),
   artStyle: visualStyleIdSchema.default('naturalistic'),
+  /** The primary reference is a render of the approved interactive head. */
+  headModel: z.literal(true).optional(),
   /** Resemblance strength when generating with a portrait reference. */
   lookalikeLevel: lookalikeLevelSchema.optional(),
   /** Optional deterministic seed; omitted = random each time. */
@@ -124,7 +126,20 @@ export const generateRequestSchema = z
     idempotencyKey: z.string().trim().min(8).max(200).optional(),
   })
   .refine(
-    (request) => !request.params.lookalikeLevel || !!request.referenceImage,
+    (request) =>
+      !request.params.headModel ||
+      (request.kind === 'human' && !!request.referenceImage),
+    {
+      path: ['referenceImage'],
+      message: '3D-first generation requires a human head render',
+    }
+  )
+  .refine(
+    (request) =>
+      !request.params.lookalikeLevel ||
+      (request.params.headModel
+        ? !!request.referenceImages?.length
+        : !!request.referenceImage),
     {
       path: ['referenceImage'],
       message: 'A reference photo is required for look-alike generation',
