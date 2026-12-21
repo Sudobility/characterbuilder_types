@@ -148,6 +148,253 @@ export const HAIRSTYLE_CATALOG = [
     group: 'Tied & up',
     formaPreset: 17,
   },
+  {
+    id: 'hime-cut',
+    label: 'Hime cut',
+    group: 'Loose',
+    description:
+      'Long, straight hair with blunt bangs and sharply cut cheek-length side locks',
+  },
+  {
+    id: 'comma-fringe',
+    label: 'Comma fringe',
+    group: 'Short cuts',
+    description:
+      'Short sides with one curved, comma-shaped lock swept inward over the forehead',
+  },
+  {
+    id: 'see-through-bangs',
+    label: 'See-through bangs',
+    group: 'Loose',
+    description: 'Sparse, fine bangs that leave the forehead visible',
+  },
+  {
+    id: 'gajra-bun',
+    label: 'Jasmine gajra bun',
+    group: 'Tied & up',
+    description:
+      'A center-parted low bun encircled with a white jasmine garland',
+  },
+  {
+    id: 'paranda-braid',
+    label: 'Paranda braid',
+    group: 'Braids, twists & locs',
+    description:
+      'A long braid woven with brightly colored cords ending in tassels',
+  },
+  {
+    id: 'xunpu-floral-bun',
+    label: 'Xunpu floral bun',
+    group: 'Tied & up',
+    description:
+      'A dark coiled bun with a ring of small, colorful flowers on hairpins',
+  },
+  {
+    id: 'javanese-sanggul',
+    label: 'Javanese sanggul',
+    group: 'Tied & up',
+    description:
+      'A wide, smoothly swept low oval bun secured with a simple hairpin',
+  },
+  {
+    id: 'mai-bay',
+    label: 'Mái bay layers',
+    group: 'Loose',
+    description: 'Long layered curtain fringe swept away from the cheekbones',
+  },
+  {
+    id: 'mahadthai',
+    label: 'Mahadthai crop',
+    group: 'Barbering',
+    description:
+      'A closely cropped historical Thai cut with a raised central patch of hair',
+  },
+  {
+    id: 'ghana-feed-in-braids',
+    label: 'Ghana feed-in braids',
+    group: 'Braids, twists & locs',
+    description:
+      'Raised cornrows that gradually thicken from the hairline toward the nape',
+  },
+  {
+    id: 'shuku',
+    label: 'Shuku braids',
+    group: 'Braids, twists & locs',
+    description:
+      'Scalp braids swept upward into a high sculptural braided knot',
+  },
+  {
+    id: 'albaso-braids',
+    label: 'Albaso braids',
+    group: 'Braids, twists & locs',
+    description:
+      'Large straight-back scalp braids interspersed with narrow braids, with loose curls at the back',
+  },
+  {
+    id: 'dominican-blowout',
+    label: 'Dominican roller blowout',
+    group: 'Loose',
+    description:
+      'Smooth, bouncy roller-set hair with volume at the roots and turned ends',
+  },
+  {
+    id: 'tlacoyales',
+    label: 'Oaxacan ribbon braids',
+    group: 'Braids, twists & locs',
+    description:
+      'Two braids threaded with colorful tlacoyales ribbons and wrapped around the head',
+  },
+  {
+    id: 'palenque-patterned-braids',
+    label: 'Palenque patterned braids',
+    group: 'Braids, twists & locs',
+    description:
+      'Closely braided hair following curved, intricate patterns across the scalp',
+  },
+  {
+    id: 'corte-do-jaca',
+    label: 'Corte do Jaca',
+    group: 'Barbering',
+    description:
+      'A close Rio barber fade with a crisp lineup, short textured top, and a taper at the temples and nape',
+  },
+  {
+    id: '360-waves',
+    label: '360 waves',
+    group: 'Barbering',
+    description:
+      'Closely cropped coily hair brushed into continuous rippling waves around the crown',
+  },
+  {
+    id: 'freeform-locs',
+    label: 'Freeform locs',
+    group: 'Braids, twists & locs',
+    description:
+      'Naturally formed, uneven locs hanging loose from an unsectioned scalp',
+  },
+  {
+    id: 'french-bob',
+    label: 'French bob',
+    group: 'Short cuts',
+    description:
+      'A chin-length blunt bob with a soft short fringe and relaxed texture',
+  },
+  {
+    id: 'italian-bob',
+    label: 'Italian bob',
+    group: 'Short cuts',
+    description:
+      'A glossy below-chin bob with rounded volume and a sweeping side part',
+  },
+  {
+    id: 'flamenco-bun',
+    label: 'Flamenco bun',
+    group: 'Tied & up',
+    description:
+      'A low, smooth center-parted bun with a flower pinned above one side',
+  },
+  {
+    id: 'uzbek-many-braids',
+    label: 'Uzbek many-braid style',
+    group: 'Braids, twists & locs',
+    description: 'Many small three-strand braids flowing loose down the back',
+  },
+  {
+    id: 'russian-single-plait',
+    label: 'Russian single plait',
+    group: 'Braids, twists & locs',
+    description:
+      'A single long, thick three-strand plait with a ribbon secured at the end',
+  },
+  {
+    id: 'scandi-sleek-bun',
+    label: 'Scandi sleek bun',
+    group: 'Tied & up',
+    description:
+      'Hair slicked close to the scalp with a neat part and a compact low bun',
+  },
+  {
+    id: 'tikitiki',
+    label: 'Māori tikitiki',
+    group: 'Tied & up',
+    description: 'Long hair pulled back and coiled into a high crown topknot',
+  },
+  {
+    id: 'chelsea-blowout',
+    label: 'Chelsea blowout',
+    group: 'Loose',
+    description:
+      'Bouncy round-brush layers with full, curved and softly flipped ends',
+  },
+  {
+    id: 'greek-braided-updo',
+    label: 'Greek braided updo',
+    group: 'Tied & up',
+    description:
+      'Two large braids drawn over the crown and tucked into a loose braided low bun',
+  },
+  {
+    id: 'chonmage',
+    label: 'Chonmage',
+    group: 'Tied & up',
+    description:
+      'A Japanese historical topknot with a shaved forecrown and a small forward-folded knot',
+  },
+  {
+    id: 'amazigh-finial-braid',
+    label: 'Amazigh finial braid',
+    group: 'Braids, twists & locs',
+    description:
+      'A long braided plait finished with a silver and enamel Amazigh braid ornament',
+  },
+  {
+    id: 'maasai-ochre-braids',
+    label: 'Maasai ochre braids',
+    group: 'Braids, twists & locs',
+    description: 'Long thin Maasai braids colored terracotta red with ochre',
+  },
+  {
+    id: 'hockey-flow',
+    label: 'Hockey flow',
+    group: 'Loose',
+    description:
+      'Loose medium-length waves brushed back so the hair flips at the ears and nape',
+  },
+  {
+    id: 'emirati-aqs',
+    label: 'Emirati aqs braids',
+    group: 'Braids, twists & locs',
+    description:
+      'Glossy, center-parted black hair worn in thick folded or hanging plaits',
+  },
+  {
+    id: 'saudi-bridal-updo',
+    label: 'Saudi bridal updo',
+    group: 'Tied & up',
+    description:
+      'A sculpted low bridal chignon with glossy side-swept waves and discreet pearl pins',
+  },
+  {
+    id: 'australian-curly-mullet',
+    label: 'Australian curly mullet',
+    group: 'Barbering',
+    description:
+      'Cropped temples and a short curly crown with a longer curly tail at the nape',
+  },
+  {
+    id: 'egyptian-braided-wig',
+    label: 'Ancient Egyptian braided wig',
+    group: 'Braids, twists & locs',
+    description:
+      'A full dark wig with narrow braids falling in layers down the back',
+  },
+  {
+    id: 'adonko-weave',
+    label: 'Adonko mesh weave',
+    group: 'Tied & up',
+    description:
+      'A Ghanaian fine interlaced mesh weave shaped into a compact updo',
+  },
 ] as const;
 
 export type HairstyleId = (typeof HAIRSTYLE_CATALOG)[number]['id'];

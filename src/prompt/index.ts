@@ -671,9 +671,11 @@ const FEATURE_PHRASES: {
   },
   hairStyle: {
     ...Object.fromEntries(
-      HAIRSTYLE_CATALOG.map(({ id, label }) => [
-        id,
-        'hairstyle: ' + label.toLowerCase(),
+      HAIRSTYLE_CATALOG.map((style) => [
+        style.id,
+        'description' in style
+          ? `${style.label.toLowerCase()} (${style.description.toLowerCase()})`
+          : 'hairstyle: ' + style.label.toLowerCase(),
       ])
     ),
     bald: 'a completely shaved scalp',
