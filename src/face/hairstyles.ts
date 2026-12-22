@@ -187,7 +187,7 @@ export const HAIRSTYLE_CATALOG = [
     label: 'Xunpu floral bun',
     group: 'Tied & up',
     description:
-      'A dark coiled bun with a ring of small, colorful flowers on hairpins',
+      'A coiled bun with a ring of small, colorful flowers on hairpins',
   },
   {
     id: 'javanese-sanggul',
@@ -351,7 +351,7 @@ export const HAIRSTYLE_CATALOG = [
     id: 'maasai-ochre-braids',
     label: 'Maasai ochre braids',
     group: 'Braids, twists & locs',
-    description: 'Long thin Maasai braids colored terracotta red with ochre',
+    description: 'Long thin Maasai braids',
   },
   {
     id: 'hockey-flow',
@@ -365,7 +365,7 @@ export const HAIRSTYLE_CATALOG = [
     label: 'Emirati aqs braids',
     group: 'Braids, twists & locs',
     description:
-      'Glossy, center-parted black hair worn in thick folded or hanging plaits',
+      'Glossy, center-parted hair worn in thick folded or hanging plaits',
   },
   {
     id: 'saudi-bridal-updo',
@@ -386,7 +386,7 @@ export const HAIRSTYLE_CATALOG = [
     label: 'Ancient Egyptian braided wig',
     group: 'Braids, twists & locs',
     description:
-      'A full dark wig with narrow braids falling in layers down the back',
+      'A full wig with narrow braids falling in layers down the back',
   },
   {
     id: 'adonko-weave',

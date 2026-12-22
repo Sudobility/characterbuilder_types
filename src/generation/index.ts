@@ -127,6 +127,8 @@ export const generateRequestSchema = z
      * data-URL fields, arrays included); the prompt says how to use them.
      */
     referenceImages: z.array(referenceImageSchema).max(6).optional(),
+    /** The selected catalog tile, used only as guidance for hair. */
+    hairstyleReference: referenceImageSchema.max(750_000).optional(),
     /** Client-supplied key so a retried request never double-charges. */
     idempotencyKey: z.string().trim().min(8).max(200).optional(),
   })
