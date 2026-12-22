@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { lookalikeLevelSchema } from './lookalike.js';
 export * from './lookalike.js';
+import { hairStyleSchema } from '../face/index.js';
 import { demographicsSchema } from '../demographics/index.js';
 import { visualStyleIdSchema } from '../visual-styles/index.js';
 import {
@@ -61,6 +62,10 @@ export const generationParamsSchema = z.object({
   artStyle: visualStyleIdSchema.default('naturalistic'),
   /** The primary reference is a render of the approved interactive head. */
   headModel: z.literal(true).optional(),
+  /** Preserve the hairstyle visible in the uploaded photo. */
+  preservePhotoHairstyle: z.literal(true).optional(),
+  /** A catalog hairstyle was chosen explicitly and overrides photo or prompt styling. */
+  requestedHairstyle: hairStyleSchema.optional(),
   /** Resemblance strength when generating with a portrait reference. */
   lookalikeLevel: lookalikeLevelSchema.optional(),
   /** Optional deterministic seed; omitted = random each time. */
@@ -143,6 +148,28 @@ export const generateRequestSchema = z
     {
       path: ['referenceImage'],
       message: 'A reference photo is required for look-alike generation',
+    }
+  )
+  .refine(
+    (request) =>
+      !request.params.preservePhotoHairstyle ||
+      (request.kind === 'human' &&
+        (request.params.headModel
+          ? !!request.referenceImages?.length
+          : !!request.referenceImage)),
+    {
+      path: ['referenceImage'],
+      message: 'A reference photo is required to keep its hairstyle',
+    }
+  )
+  .refine(
+    ({ kind, params }) =>
+      !params.requestedHairstyle ||
+      (kind === 'human' && !params.preservePhotoHairstyle),
+    {
+      path: ['params', 'requestedHairstyle'],
+      message:
+        'Choose either a catalog hairstyle or the hairstyle from the photo',
     }
   );
 export type GenerateRequest = z.infer<typeof generateRequestSchema>;
